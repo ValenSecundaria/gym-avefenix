@@ -3,8 +3,6 @@
 import React, { useEffect, useState } from "react";
 import { AlertCircle, ChevronLeft, ChevronRight, Loader2, MessageCircle, User, UserPen, Users } from "lucide-react";
 import { MemberPhotoImg } from "@/components/ui/MemberPhotoImg";
-// TODO [TEMPORARY-TRANSITION]: botón de regularización sin cobro (mismo que el panel de profesores).
-import { TemporarySyncPeriodButton } from "@/components/shared/temporary-sync-period-button";
 import type { MemberRowItem, MembersPage, MemberStatusFilter } from "@/types";
 import { formatDateAR } from "@/lib/utils";
 import { getMembersPage } from "@/actions/members.actions";
@@ -16,8 +14,6 @@ interface MembersSectionProps {
   /** Cambia cada vez que se edita un socio, para volver a pedir la página. */
   reloadKey: number;
   onEditMember: (memberId: string) => void;
-  /** Regularización +30 días SIN cobro (no registra Payment ni toca la caja). */
-  onSynced: (message: string) => void;
   onWhatsAppDispatched?: (target: WhatsAppMessageTarget) => void;
 }
 
@@ -67,7 +63,7 @@ function FilterButton({ active, onClick, children }: { active: boolean; onClick:
   );
 }
 
-export function MembersSection({ searchQuery, reloadKey, onEditMember, onSynced, onWhatsAppDispatched }: MembersSectionProps) {
+export function MembersSection({ searchQuery, reloadKey, onEditMember, onWhatsAppDispatched }: MembersSectionProps) {
   const [waTarget, setWaTarget] = useState<WhatsAppMessageTarget | null>(null);
   const [showInactive, setShowInactive] = useState(false);
   const [statusFilter, setStatusFilter] = useState<MemberStatusFilter>("ALL");
@@ -223,7 +219,6 @@ export function MembersSection({ searchQuery, reloadKey, onEditMember, onSynced,
                       <span className="hidden sm:inline">WhatsApp</span>
                     </button>
                   )}
-                  <TemporarySyncPeriodButton memberId={m.id} fullName={m.fullName} onSuccess={onSynced} className="min-h-[40px]" />
                   <button
                     type="button"
                     onClick={() => onEditMember(m.id)}

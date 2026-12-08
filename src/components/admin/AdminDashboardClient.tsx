@@ -347,13 +347,6 @@ export function AdminDashboardClient({
     return { success: res.success, error: res.error };
   };
 
-  // TODO [TEMPORARY-TRANSITION]: regularización +30 días sin cobro (no registra Payment ni toca la caja).
-  const handleMemberSynced = (message: string) => {
-    showToast(message);
-    setMembersReloadKey((k) => k + 1);
-    void refreshAllData();
-  };
-
   const handleWhatsAppDispatched = (target: { fullName: string }) => {
     showToast(
       checkInScreenOnline
@@ -439,7 +432,6 @@ export function AdminDashboardClient({
               <HistoricalAttendanceSection
                 todayCheckIns={checkIns}
                 onEditMember={setEditingMemberId}
-                onSuccessSync={showToast}
                 searchFilter={(fullName, dni) => match(fullName, dni)}
               />
             )}
@@ -463,7 +455,6 @@ export function AdminDashboardClient({
                 searchQuery={searchQuery}
                 reloadKey={membersReloadKey}
                 onEditMember={setEditingMemberId}
-                onSynced={handleMemberSynced}
                 onWhatsAppDispatched={handleWhatsAppDispatched}
               />
             )}

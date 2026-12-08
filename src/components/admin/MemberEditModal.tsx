@@ -19,8 +19,6 @@ import { genericGreetingMessage, overdueReminderMessage } from "@/lib/whatsapp-m
 import { MemberPhotoImg } from "@/components/ui/MemberPhotoImg";
 import { savePhotoLocally } from "@/lib/offline/photo-store";
 import { useLocalMemberPhoto } from "@/lib/offline/use-local-photos";
-// TODO [TEMPORARY-TRANSITION]: botón de regularización sin cobro (mismo que el panel de profesores).
-import { TemporarySyncPeriodButton } from "@/components/shared/temporary-sync-period-button";
 
 const PHOTO_STATUS_TEXT = {
   PENDING: { text: "Foto guardada en esta PC, pendiente de subir.", cls: "text-fx-amber" },
@@ -254,17 +252,6 @@ function MemberEditDialog({ memberId, plans = [], onClose, onChanged }: { member
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            {member && !isBusy && (
-              <TemporarySyncPeriodButton
-                memberId={member.id}
-                fullName={member.fullName}
-                className="min-h-[40px]"
-                onSuccess={(msg) => {
-                  onChanged(msg);
-                  onClose();
-                }}
-              />
-            )}
             <button type="button" onClick={onClose} disabled={isBusy} aria-label="Cerrar" className="w-10 h-10 rounded-xl bg-fx-base border border-fx-border text-fx-muted hover:text-fx-text flex items-center justify-center cursor-pointer shrink-0">
               <X className="w-5 h-5" />
             </button>

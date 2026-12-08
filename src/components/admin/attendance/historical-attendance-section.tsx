@@ -18,7 +18,6 @@ import type { LiveCheckInItem } from "@/types";
 interface HistoricalAttendanceSectionProps {
   todayCheckIns: LiveCheckInItem[];
   onEditMember: (memberId: string) => void;
-  onSuccessSync?: (msg: string) => void;
   searchFilter: (fullName: string, dni: string) => boolean;
 }
 
@@ -46,7 +45,6 @@ function formatDisplayDate(dateKey: string): string {
 export function HistoricalAttendanceSection({
   todayCheckIns,
   onEditMember,
-  onSuccessSync,
   searchFilter,
 }: HistoricalAttendanceSectionProps) {
   const [todayStr] = useState<string>(getTodayString);
@@ -181,7 +179,6 @@ export function HistoricalAttendanceSection({
         <LiveFeedTable
           items={filteredItems}
           onEditMember={onEditMember}
-          onSuccessSync={onSuccessSync}
           isHistorical={isHistorical}
         />
       )}

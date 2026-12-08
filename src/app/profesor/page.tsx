@@ -8,6 +8,7 @@ import { ADMIN_HOME, SESSION_COOKIE_NAME, roleOf } from "@/lib/auth/auth-constan
 import { verifySessionToken } from "@/lib/auth/session-token";
 import { getStaffOverview } from "@/actions/dashboard.actions";
 import { ProfessorDashboardClient } from "@/components/profesor/ProfessorDashboardClient";
+import { ChristmasLightsOverlay } from "@/components/ui/christmas-lights-overlay";
 
 export const metadata: Metadata = {
   title: "Panel de Profesores | Gimnasio Ave Fénix",
@@ -48,17 +49,20 @@ async function ProfessorDashboardLoader() {
 
 export default function ProfessorPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-[#0B0B0C] text-[#F4F5F7] flex items-center justify-center p-8">
-          <div className="text-center space-y-2">
-            <div className="w-10 h-10 rounded-full border-2 border-[#F95716] border-t-transparent animate-spin mx-auto" />
-            <p className="text-sm text-[#8A909A]">Cargando panel de profesores...</p>
+    <>
+      <ChristmasLightsOverlay />
+      <Suspense
+        fallback={
+          <div className="min-h-screen bg-[#0B0B0C] text-[#F4F5F7] flex items-center justify-center p-8">
+            <div className="text-center space-y-2">
+              <div className="w-10 h-10 rounded-full border-2 border-[#F95716] border-t-transparent animate-spin mx-auto" />
+              <p className="text-sm text-[#8A909A]">Cargando panel de profesores...</p>
+            </div>
           </div>
-        </div>
-      }
-    >
-      <ProfessorDashboardLoader />
-    </Suspense>
+        }
+      >
+        <ProfessorDashboardLoader />
+      </Suspense>
+    </>
   );
 }
