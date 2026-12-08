@@ -3,15 +3,12 @@
 import React, { useState } from "react";
 import { CheckCircle2, AlertTriangle, Clock, User, Activity } from "lucide-react";
 import { MemberPhotoImg } from "@/components/ui/MemberPhotoImg";
-import { TemporarySyncPeriodButton } from "@/components/shared/temporary-sync-period-button";
 import type { AccessStatusType, LiveCheckInItem } from "@/types";
 import { formatTimeAR } from "@/lib/utils";
 
-// TODO [TEMPORARY-TRANSITION]: Eliminar este botón al finalizar el primer mes
 interface Props {
   items: LiveCheckInItem[];
   isLoading?: boolean;
-  onSuccessSync?: (msg: string) => void;
 }
 
 function StatusBadge({ status }: { status: AccessStatusType }) {
@@ -39,7 +36,7 @@ function StatusBadge({ status }: { status: AccessStatusType }) {
   );
 }
 
-export function TeacherLiveFeedTable({ items, isLoading = false, onSuccessSync }: Props) {
+export function TeacherLiveFeedTable({ items, isLoading = false }: Props) {
   const [filter, setFilter] = useState<"ALL" | "DUE" | "LIMIT">("ALL");
 
   const filtered = items.filter((i) =>
@@ -94,11 +91,6 @@ export function TeacherLiveFeedTable({ items, isLoading = false, onSuccessSync }
               <div className="flex items-center justify-between sm:justify-end gap-2.5">
                 <span className="font-mono text-xs text-fx-orange font-bold shrink-0">{formatTimeAR(item.createdAt)}</span>
                 <StatusBadge status={item.status} />
-                <TemporarySyncPeriodButton
-                  memberId={item.memberId}
-                  fullName={item.fullName}
-                  onSuccess={onSuccessSync}
-                />
               </div>
             </li>
           ))}

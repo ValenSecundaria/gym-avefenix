@@ -6,13 +6,10 @@ import { MemberPhotoImg } from "@/components/ui/MemberPhotoImg";
 import type { AccessStatusType, LiveCheckInItem } from "@/types";
 import { formatTimeAR } from "@/lib/utils";
 import { EditMemberButton } from "./EditMemberButton";
-import { TemporarySyncPeriodButton } from "@/components/shared/temporary-sync-period-button";
 
-// TODO [TEMPORARY-TRANSITION]: Eliminar este botón al finalizar el primer mes
 interface LiveFeedTableProps {
   items: LiveCheckInItem[];
   onEditMember?: (memberId: string) => void;
-  onSuccessSync?: (msg: string) => void;
   isHistorical?: boolean;
 }
 
@@ -41,7 +38,7 @@ function StatusBadge({ status }: { status: AccessStatusType }) {
   );
 }
 
-export function LiveFeedTable({ items, onEditMember, onSuccessSync, isHistorical = false }: LiveFeedTableProps) {
+export function LiveFeedTable({ items, onEditMember, isHistorical = false }: LiveFeedTableProps) {
   const [filter, setFilter] = useState<"ALL" | "DUE" | "LIMIT">("ALL");
 
   const dueCount = items.filter((i) => i.status === "CUOTA_VENCIDA").length;
@@ -115,10 +112,9 @@ export function LiveFeedTable({ items, onEditMember, onSuccessSync, isHistorical
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <StatusBadge status={item.status} />
-                  {!isHistorical && (
+                  {!isHistorical && onEditMember && (
                     <div className="flex items-center gap-2">
-                      <TemporarySyncPeriodButton memberId={item.memberId} fullName={item.fullName} onSuccess={onSuccessSync} />
-                      {onEditMember && <EditMemberButton fullName={item.fullName} onClick={() => onEditMember(item.memberId)} />}
+                      <EditMemberButton fullName={item.fullName} onClick={() => onEditMember(item.memberId)} />
                     </div>
                   )}
                 </div>
@@ -170,7 +166,6 @@ export function LiveFeedTable({ items, onEditMember, onSuccessSync, isHistorical
                     {!isHistorical && (
                       <td className="py-4 px-4 text-right align-middle whitespace-nowrap">
                         <div className="flex items-center justify-end gap-2 shrink-0">
-                          <TemporarySyncPeriodButton memberId={item.memberId} fullName={item.fullName} onSuccess={onSuccessSync} />
                           {onEditMember && <EditMemberButton fullName={item.fullName} onClick={() => onEditMember(item.memberId)} />}
                         </div>
                       </td>

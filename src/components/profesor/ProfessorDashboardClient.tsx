@@ -131,7 +131,6 @@ export function ProfessorDashboardClient({ userId, initialStats, initialPlans, i
               onGoToPage={(p) => { d.setPage(p); d.setIsLoading(true); }}
               onPayMember={setPayingMember}
               canCreateMember={canCreate}
-              onSuccessSync={(msg: string) => { d.setToast(msg); void feed.refreshCheckIns(); void d.refreshAll(); }}
             />
           ) : (
             <div className="hidden lg:block">
