@@ -8,7 +8,14 @@ export const GYM_BROADCAST_CHANNEL_NAME = "gym_channel";
 export type GymBroadcastMessage =
   | { type: "CHECKIN_EVENT"; payload: CheckInVerificationResult }
   | { type: "CHECKIN_LOGGED"; checkIn: LiveCheckInItem }
-  | { type: "MEMBER_UPDATED"; member: CachedMember }
+  | {
+      type: "MEMBER_UPDATED";
+      member?: CachedMember;
+      dni?: string;
+      validUntil?: string;
+      planName?: string;
+      allowedDays?: number | null;
+    }
   | { type: "REFRESH_DASHBOARD" }
   | { type: "RESET_CHECKIN" }
   | { type: "SESSION_LOGOUT" }

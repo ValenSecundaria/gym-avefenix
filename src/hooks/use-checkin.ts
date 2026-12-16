@@ -46,8 +46,24 @@ export function useCheckIn() {
     initCache();
 
     const unsubscribe = gymBroadcast.subscribe((msg) => {
-      if (msg.type === "MEMBER_UPDATED" && msg.member) {
+      if (msg.type !== "MEMBER_UPDATED") return;
+      if (msg.member) {
         saveMembersToCache([msg.member]).catch(() => {});
+        return;
+      }
+      if (!msg.dni) return;
+      if (msg.validUntil !== undefined && msg.planName !== undefined) {
+        updateMemberInCache(msg.dni, {
+          validUntil: msg.validUntil,
+          planName: msg.planName,
+          allowedDays: msg.allowedDays ?? null,
+        }).catch(() => {});
+      } else if (typeof navigator !== "undefined" && navigator.onLine) {
+        fetchSingleMemberAction(msg.dni)
+          .then((res) => {
+            if (res.success && res.data) return saveMembersToCache([res.data]);
+          })
+          .catch(() => {});
       }
     });
     return unsubscribe;
@@ -61,6 +77,7 @@ export function useCheckIn() {
     }> => {
       const dni = dniInput.trim();
       let member = await getMemberFromCache(dni);
+      let fetchedFromServer = false;
 
       if (!member) {
         const remoteRes = await fetchSingleMemberAction(dni);
@@ -71,11 +88,43 @@ export function useCheckIn() {
           };
         }
         member = remoteRes.data;
+        fetchedFromServer = true;
         await saveMembersToCache([member]);
       }
 
       const now = new Date();
       const createdAt = now.toISOString();
+
+      // Revalidación defensiva: si la caché evalúa CUOTA_VENCIDA y hay conexión, consultar Neon
+      // antes de mostrar la alerta roja.
+      if (
+        !fetchedFromServer &&
+        (!member.validUntil || new Date(member.validUntil) < now) &&
+        typeof navigator !== "undefined" &&
+        navigator.onLine
+      ) {
+        try {
+          const remoteRes = await fetchSingleMemberAction(dni);
+          if (
+            remoteRes.success &&
+            remoteRes.data &&
+            remoteRes.data.validUntil &&
+            new Date(remoteRes.data.validUntil) >= now
+          ) {
+            const fresh = remoteRes.data;
+            await updateMemberInCache(dni, {
+              validUntil: fresh.validUntil,
+              planName: fresh.planName,
+              allowedDays: fresh.allowedDays,
+              weeklyCheckIns: fresh.weeklyCheckIns,
+              lastCheckInAt: fresh.lastCheckInAt,
+            });
+            member = fresh;
+          }
+        } catch {
+          // Sin conexión real: se mantiene la evaluación local.
+        }
+      }
       let status: AccessStatusType = "HABILITADO";
       let limitReason: CheckInVerificationResult["limitReason"];
       // Solo el pase libre (allowedDays = null) puede entrar varias veces en el mismo día.

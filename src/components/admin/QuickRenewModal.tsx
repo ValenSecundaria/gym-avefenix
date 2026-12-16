@@ -5,7 +5,7 @@ import { AlertCircle, Check, Loader2, RefreshCw, X } from "lucide-react";
 import type { CachedMember, PaymentMethodType, PlanOption } from "@/types";
 import { formatCurrencyARS, formatDateAR } from "@/lib/utils";
 import { computeQuickRenewal, QUICK_RENEWAL_DAYS } from "@/lib/membership-renewal";
-import { quickRenewMembership, type QuickRenewalResult } from "@/actions/payments.actions";
+import { quickRenewMembership, type QuickRenewalResult } from "@/actions/quick-renewal.actions";
 import { saveMembersToCache } from "@/lib/db/indexed-db";
 import { gymBroadcast } from "@/lib/screens/broadcast-channel";
 import { groupPlansByDiscipline } from "./PlanPicker";

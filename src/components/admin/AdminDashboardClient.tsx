@@ -48,6 +48,7 @@ import { getDashboardOverview } from "@/actions/dashboard.actions";
 import { getTodayCheckIns } from "@/actions/checkin.actions";
 import { useAdminTheme, type AdminTheme } from "@/lib/use-admin-theme";
 import { gymBroadcast } from "@/lib/screens/broadcast-channel";
+import { syncPaymentToLocalScreens } from "@/lib/screens/payment-cache-sync";
 import { useCheckInKeyForwarding } from "@/hooks/use-checkin-key-forwarding";
 import { dispatchScreens, closeSecondaryScreen, closeCurrentScreen } from "@/lib/screens/screen-dispatcher";
 import { useAuthSession } from "@/context/auth-session-context";
@@ -55,7 +56,6 @@ import { matchesSearch } from "@/lib/text";
 import { useBatchSync } from "@/hooks/use-batch-sync";
 import {
   saveMembersToCache,
-  updateMemberInCache,
   getMemberFromCache,
   getPendingCheckIns,
 } from "@/lib/db/indexed-db";
@@ -329,18 +329,7 @@ export function AdminDashboardClient({
   }) => {
     const res = await registerPayment(payload);
     if (res.success && res.data) {
-      if (selectedDebtor) {
-        updateMemberInCache(selectedDebtor.dni, {
-          validUntil: res.data.validUntil,
-          planName: res.data.planName,
-          allowedDays: plans.find((p) => p.id === payload.planId)?.allowedDaysPerWeek ?? null,
-        })
-          .then(() => getMemberFromCache(selectedDebtor.dni))
-          .then((updated) => {
-            if (updated) gymBroadcast.postMessage({ type: "MEMBER_UPDATED", member: updated });
-          })
-          .catch(() => { });
-      }
+      await syncPaymentToLocalScreens(res.data);
       showToast(`Pago registrado (${res.data.planName}). Membresía renovada.`);
       await refreshAllData();
     }
