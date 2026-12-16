@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { DashboardStats, PaymentMethodType, PlanOption, StaffMemberItem, StaffMembersPage, StaffMemberStatus } from "@/types";
 import { ADMIN_HOME, roleOf } from "@/lib/auth/auth-constants";
 import { gymBroadcast } from "@/lib/screens/broadcast-channel";
+import { syncPaymentToLocalScreens } from "@/lib/screens/payment-cache-sync";
 import { closeSecondaryScreen, closeCurrentScreen } from "@/lib/screens/screen-dispatcher";
 import { getStaffOverview } from "@/actions/dashboard.actions";
 import { getStaffMembersPage } from "@/actions/staff.actions";
@@ -116,6 +117,7 @@ export function useProfessorDashboard(initialStats: DashboardStats, initialPlans
   const handleConfirmPayment = async (p: { memberId: string; planId: string; method: PaymentMethodType; notes?: string }) => {
     const res = await registerPayment(p);
     if (res.success && res.data) {
+      await syncPaymentToLocalScreens(res.data);
       setToast(`Pago registrado (${res.data.planName}). Cuota renovada.`);
       void refreshAll();
     }
